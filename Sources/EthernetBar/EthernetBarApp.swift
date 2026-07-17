@@ -4,13 +4,17 @@ import SwiftUI
 @main
 struct EthernetBarApp: App {
     @StateObject private var monitor = NetworkMonitor()
+    @StateObject private var localization = LocalizationManager()
 
     var body: some Scene {
         MenuBarExtra {
-            ContentView(monitor: monitor)
+            ContentView(monitor: monitor, localization: localization)
+                .environment(\.locale, localization.language.locale)
         } label: {
             menuBarIcon
-                .accessibilityLabel("以太网：\(monitor.connectionState.title)")
+                .accessibilityLabel(
+                    "\(localization.text("ethernet")): \(monitor.connectionState.title(using: localization))"
+                )
         }
         .menuBarExtraStyle(.window)
     }

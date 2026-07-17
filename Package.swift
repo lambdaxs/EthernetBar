@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "EthernetBar",
+    defaultLocalization: "en",
     platforms: [.macOS(.v13)],
     products: [
         .executable(name: "EthernetBar", targets: ["EthernetBar"])
@@ -15,6 +16,7 @@ let package = Package(
         .executableTarget(
             name: "EthernetBar",
             dependencies: ["CEthernetLink"],
+            resources: [.process("Resources")],
             linkerSettings: [
                 .linkedFramework("SystemConfiguration"),
                 .linkedFramework("ServiceManagement")

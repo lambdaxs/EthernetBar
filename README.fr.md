@@ -30,6 +30,7 @@ macOS affiche nativement l’état du Wi-Fi dans la barre des menus, mais pas ce
 - Affichage et copie en un clic des adresses IPv4, IPv6 et MAC
 - Indication indépendante de la disponibilité d’Internet par le réseau filaire
 - Lancement à l’ouverture de session
+- Changement instantané entre l’anglais, le chinois simplifié, le français, le russe, le japonais et le coréen
 - Implémentation native SwiftUI/AppKit sans dépendance d’exécution tierce
 - Aucun compte, aucune publicité, aucune télémétrie et aucun historique de trafic
 
@@ -37,8 +38,8 @@ macOS affiche nativement l’état du Wi-Fi dans la barre des menus, mais pas ce
 
 ### Installer une version locale
 
-1. Compilez l’application en suivant les instructions ci-dessous.
-2. Faites glisser `dist/EthernetBar.app` dans `/Applications`.
+1. Téléchargez et ouvrez le dernier DMG, ou créez-le avec `./scripts/build-dmg.sh`.
+2. Faites glisser `EthernetBar.app` sur le raccourci `Applications`.
 3. Lancez EthernetBar. L’application reste dans la barre des menus et n’apparaît pas dans le Dock.
 4. Si macOS bloque cette version locale non notarée, ouvrez **Réglages Système → Confidentialité et sécurité**, puis choisissez **Ouvrir quand même**.
 
@@ -88,7 +89,13 @@ cd EthernetBar
 open dist/EthernetBar.app
 ```
 
-Le script compile une application native pour l’architecture du Mac utilisé, ajoute l’icône et applique une signature locale ad hoc. Pour une distribution publique, utilisez un certificat Apple Developer ID et faites notarier l’application.
+Pour créer une image disque Universal 2 avec installation par glisser-déposer :
+
+```bash
+./scripts/build-dmg.sh
+```
+
+Les scripts créent une application Universal 2 compatible avec les Mac Apple Silicon et Intel, ajoutent l’icône et appliquent une signature locale ad hoc. Pour une installation sans avertissement, utilisez un certificat Apple Developer ID et faites notarier l’application.
 
 Pour développer, ouvrez `Package.swift` avec Xcode. Les tests du modèle d’état s’exécutent avec :
 

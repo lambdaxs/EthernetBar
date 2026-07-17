@@ -15,10 +15,10 @@ EthernetBar fills a small gap in macOS: the menu bar shows Wi-Fi status, but not
 
 ## At a glance
 
-| Connected | Disconnected |
-|:---:|:---:|
-| ![Connected Ethernet menu bar icon](Images/normal.png) | ![Disconnected Ethernet menu bar icon](Images/abort.png) |
-| `<···>` — at least one physical link is active | `<·/·>` — Ethernet interfaces exist, but all links are down |
+| Connected | Disconnected |                   detail                   |
+|:---:|:---:|:------------------------------------------:|
+| ![Connected Ethernet menu bar icon](Images/normal.png) | ![Disconnected Ethernet menu bar icon](Images/abort.png) | ![Ethernet detail view](Images/detail.png) |
+| `<···>` — at least one physical link is active | `<·/·>` — Ethernet interfaces exist, but all links are down | show detail infos |
 
 ## Features
 
@@ -30,6 +30,7 @@ EthernetBar fills a small gap in macOS: the menu bar shows Wi-Fi status, but not
 - IPv4, IPv6 and MAC address display with one-click copy
 - Wired-path internet availability indicator
 - Launch at login
+- Runtime language switching: English, Simplified Chinese, French, Russian, Japanese and Korean
 - Native SwiftUI/AppKit implementation with no third-party runtime dependencies
 - No accounts, analytics, telemetry or traffic-history storage
 
@@ -37,8 +38,8 @@ EthernetBar fills a small gap in macOS: the menu bar shows Wi-Fi status, but not
 
 ### Install a local build
 
-1. Build the app using the instructions below.
-2. Drag `dist/EthernetBar.app` into `/Applications`.
+1. Download and open the latest DMG, or build it locally with `./scripts/build-dmg.sh`.
+2. Drag `EthernetBar.app` onto the `Applications` shortcut.
 3. Open EthernetBar. It runs as a menu bar accessory and does not appear in the Dock.
 4. If macOS blocks an unsigned local build, open **System Settings → Privacy & Security** and choose **Open Anyway**.
 
@@ -88,7 +89,13 @@ cd EthernetBar
 open dist/EthernetBar.app
 ```
 
-The script compiles a native application for the current Mac architecture, bundles the icon and applies an ad-hoc local signature. For public distribution, sign with an Apple Developer ID certificate and notarize the app.
+To create a Universal 2 drag-to-install disk image:
+
+```bash
+./scripts/build-dmg.sh
+```
+
+The scripts compile a Universal 2 application for Apple Silicon and Intel Macs, bundle the icon and apply an ad-hoc local signature. For frictionless public distribution, sign with an Apple Developer ID certificate and notarize the app.
 
 For development, open `Package.swift` in Xcode. Package tests cover physical-link and aggregate-state behavior:
 

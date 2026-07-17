@@ -39,11 +39,12 @@ enum ConnectionState: Equatable {
     case disconnected
     case unavailable
 
-    var title: String {
+    @MainActor
+    func title(using localization: LocalizationManager) -> String {
         switch self {
-        case .connected: "已连接"
-        case .disconnected: "未连接"
-        case .unavailable: "未检测到以太网设备"
+        case .connected: localization.text("status.connected")
+        case .disconnected: localization.text("status.disconnected")
+        case .unavailable: localization.text("status.unavailable")
         }
     }
 

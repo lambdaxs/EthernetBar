@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var monitor: NetworkMonitor
+    @ObservedObject var localization: LocalizationManager
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,7 +23,7 @@ struct ContentView: View {
                 .foregroundStyle(statusColor)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 2) {
-                Text(monitor.connectionState.title).font(.headline)
+                Text(monitor.connectionState.title(using: localization)).font(.headline)
                 Text(interfaceSubtitle).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -30,7 +31,7 @@ struct ContentView: View {
                 Image(systemName: "arrow.clockwise")
             }
             .buttonStyle(.plain)
-            .help("立即刷新")
+            .help(localization.text("action.refresh"))
         }
         .padding(16)
     }
@@ -40,8 +41,8 @@ struct ContentView: View {
             VStack(spacing: 10) {
                 Image(systemName: "cable.connector.slash")
                     .font(.system(size: 28)).foregroundStyle(.secondary)
-                Text("没有以太网接口").font(.headline)
-                Text("连接内置、USB 或雷雳以太网适配器后会自动显示。")
+                Text(localization.text("empty.title")).font(.headline)
+                Text(localization.text("empty.description"))
                     .font(.callout).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -50,10 +51,10 @@ struct ContentView: View {
         } else {
             VStack(alignment: .leading, spacing: 13) {
                 if monitor.interfaces.count > 1 {
-                    Picker("接口", selection: $monitor.selectedInterfaceName) {
+                    Picker(localization.text("interface"), selection: $monitor.selectedInterfaceName) {
                         ForEach(monitor.interfaces) { item in
                             Label {
-                                Text("\(item.displayName) · \(item.isConnected ? "已连接" : "未连接")")
+                                Text("\(item.displayName) · \(linkStatus(item.isConnected))")
                             } icon: {
                                 Image(systemName: item.isConnected ? "circle.fill" : "circle")
                             }
@@ -63,8 +64,8 @@ struct ContentView: View {
                 }
                 speedView
                 if let item = monitor.selectedInterface {
-                    infoRow("链接", item.isConnected ? "已连接" : "未连接")
-                    infoRow("互联网", monitor.internetAvailable ? "可用" : "不可用")
+                    infoRow(localization.text("link"), linkStatus(item.isConnected))
+                    infoRow(localization.text("internet"), localization.text(monitor.internetAvailable ? "availability.available" : "availability.unavailable"))
                     infoRow("IPv4", item.ipv4Addresses.first ?? "—", copyable: item.ipv4Addresses.first)
                     infoRow("IPv6", item.ipv6Addresses.first ?? "—", copyable: item.ipv6Addresses.first)
                     infoRow("MAC", item.macAddress ?? "—", copyable: item.macAddress)
@@ -76,8 +77,8 @@ struct ContentView: View {
 
     private var speedView: some View {
         HStack(spacing: 10) {
-            speedCard(symbol: "arrow.down", title: "下载", value: monitor.downloadBytesPerSecond, color: .blue)
-            speedCard(symbol: "arrow.up", title: "上传", value: monitor.uploadBytesPerSecond, color: .orange)
+            speedCard(symbol: "arrow.down", title: localization.text("download"), value: monitor.downloadBytesPerSecond, color: .blue)
+            speedCard(symbol: "arrow.up", title: localization.text("upload"), value: monitor.uploadBytesPerSecond, color: .orange)
         }
     }
 
@@ -86,7 +87,7 @@ struct ContentView: View {
             Image(systemName: symbol).foregroundStyle(color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption).foregroundStyle(.secondary)
-                Text(Self.speedFormatter.string(fromByteCount: Int64(value)) + "/s")
+                Text(speedFormatter.string(fromByteCount: Int64(value)) + "/s")
                     .font(.system(.body, design: .monospaced)).fontWeight(.medium)
             }
             Spacer(minLength: 0)
@@ -105,7 +106,7 @@ struct ContentView: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(copyable, forType: .string)
                 } label: { Image(systemName: "doc.on.doc") }
-                .buttonStyle(.plain).foregroundStyle(.secondary).help("复制")
+                .buttonStyle(.plain).foregroundStyle(.secondary).help(localization.text("action.copy"))
             }
         }
         .font(.callout)
@@ -113,7 +114,7 @@ struct ContentView: View {
 
     private var footer: some View {
         VStack(spacing: 0) {
-            Toggle("登录时启动", isOn: Binding(
+            Toggle(localization.text("launchAtLogin"), isOn: Binding(
                 get: { monitor.launchAtLogin },
                 set: { monitor.setLaunchAtLogin($0) }
             ))
@@ -125,9 +126,25 @@ struct ContentView: View {
             }
             Divider()
             HStack {
-                Text("EthernetBar").font(.caption).foregroundStyle(.secondary)
+                Menu {
+                    ForEach(AppLanguage.allCases) { language in
+                        Button {
+                            localization.language = language
+                        } label: {
+                            if language == localization.language {
+                                Label(language.nativeName, systemImage: "checkmark")
+                            } else {
+                                Text(language.nativeName)
+                            }
+                        }
+                    }
+                } label: {
+                    Label(localization.language.nativeName, systemImage: "globe")
+                }
+                .menuStyle(.borderlessButton)
+                .help(localization.text("language"))
                 Spacer()
-                Button("退出") { NSApplication.shared.terminate(nil) }
+                Button(localization.text("action.quit")) { NSApplication.shared.terminate(nil) }
                     .keyboardShortcut("q")
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
@@ -135,11 +152,15 @@ struct ContentView: View {
     }
 
     private var interfaceSubtitle: String {
-        guard !monitor.interfaces.isEmpty else { return "等待以太网设备" }
+        guard !monitor.interfaces.isEmpty else { return localization.text("interface.waiting") }
         if monitor.interfaces.count == 1 {
-            return monitor.selectedInterface?.displayName ?? "以太网接口"
+            return monitor.selectedInterface?.displayName ?? localization.text("interface.ethernet")
         }
-        return "\(monitor.connectedInterfaceCount) / \(monitor.interfaces.count) 个接口已连接"
+        return localization.format("interface.connectedCount", monitor.connectedInterfaceCount, monitor.interfaces.count)
+    }
+
+    private func linkStatus(_ connected: Bool) -> String {
+        localization.text(connected ? "status.connected" : "status.disconnected")
     }
 
     private var statusColor: Color {
@@ -150,12 +171,13 @@ struct ContentView: View {
         }
     }
 
-    private static let speedFormatter: ByteCountFormatter = {
+    private var speedFormatter: ByteCountFormatter {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .binary
         formatter.allowedUnits = [.useKB, .useMB, .useGB]
         formatter.includesUnit = true
         formatter.isAdaptive = true
+        formatter.formattingContext = .standalone
         return formatter
-    }()
+    }
 }

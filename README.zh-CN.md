@@ -15,10 +15,10 @@ macOS 菜单栏原生提供 Wi-Fi 状态，却没有直观展示有线 LAN 的�
 
 ## 状态一览
 
-| 已连接 | 已断开 |
-|:---:|:---:|
-| ![以太网已连接菜单栏图标](Images/normal.png) | ![以太网已断开菜单栏图标](Images/abort.png) |
-| `<···>` — 至少一个物理链路已建立 | `<·/·>` — 检测到网卡，但所有链路均断开 |
+| 已连接 | 已断开 |               链接详情               |
+|:---:|:---:|:--------------------------------:|
+| ![以太网已连接菜单栏图标](Images/normal.png) | ![以太网已断开菜单栏图标](Images/abort.png) | ![以太网链接详情](Images/detail_zh.png) |
+| `<···>` — 至少一个物理链路已建立 | `<·/·>` — 检测到网卡，但所有链路均断开 |             展示链接详情信息             |
 
 ## 功能特性
 
@@ -30,6 +30,7 @@ macOS 菜单栏原生提供 Wi-Fi 状态，却没有直观展示有线 LAN 的�
 - 展示 IPv4、IPv6、MAC 地址并支持一键复制
 - 独立显示有线网络的互联网可用性
 - 支持登录时启动
+- 支持在应用内即时切换简体中文、英文、法文、俄文、日文和韩文
 - 原生 SwiftUI/AppKit 实现，无第三方运行时依赖
 - 无账号、无广告、无分析遥测，不保存历史流量
 
@@ -37,8 +38,8 @@ macOS 菜单栏原生提供 Wi-Fi 状态，却没有直观展示有线 LAN 的�
 
 ### 安装本地构建版本
 
-1. 按下方说明从源码构建。
-2. 将 `dist/EthernetBar.app` 拖入“应用程序”文件夹。
+1. 下载并打开最新 DMG，或执行 `./scripts/build-dmg.sh` 在本地生成。
+2. 将 `EthernetBar.app` 拖到 DMG 中的“Applications”快捷方式上。
 3. 启动 EthernetBar。它只驻留在菜单栏，不会显示 Dock 图标。
 4. 如果 macOS 阻止打开本地未公证版本，请前往 **系统设置 → 隐私与安全性**，选择 **仍要打开**。
 
@@ -88,7 +89,13 @@ cd EthernetBar
 open dist/EthernetBar.app
 ```
 
-脚本会针对当前 Mac 架构编译原生应用、打包图标，并执行本地 ad-hoc 签名。若要公开分发，请使用 Apple Developer ID 证书签名并完成公证。
+生成同时支持 Apple Silicon 和 Intel 的拖拽安装 DMG：
+
+```bash
+./scripts/build-dmg.sh
+```
+
+脚本会生成同时支持 Apple Silicon 和 Intel Mac 的 Universal 2 应用、打包图标，并执行本地 ad-hoc 签名。若希望用户无障碍安装，请使用 Apple Developer ID 证书签名并完成公证。
 
 开发时可直接用 Xcode 打开 `Package.swift`。状态逻辑测试可通过以下命令运行：
 
